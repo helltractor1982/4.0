@@ -23,40 +23,17 @@ from breeds_data import (
 )
 
 # ====== ML 模块集成 (可选依赖, 加载失败时自动降级为模拟模式)======
-# 优先级: ONNX Runtime > PyTorch > 模拟模式
-# - ONNX Runtime: 轻量级 (~30MB), 适用于 Vercel 部署
-# - PyTorch: 完整功能 (~800MB), 适用于本地/有 GPU 环境
-# - 模拟模式: 无 ML 依赖, 返回随机结果 (用于开发/测试)
 ML_ENABLED = False
-INFERENCE_MODE = None  # "onnx" | "pytorch" | None
-
-# 尝试导入 ONNX Runtime 推理 (优先, 因为体积小)
 try:
-    from ml.inference_onnx import (
-        init_onnx_inference_engine, identify_dog_breed_onnx, is_onnx_model_loaded
-    )
+    from ml.inference import init_inference_engine, identify_dog_breed, is_model_loaded
     from ml.breed_mapping import STANFORD_BREED_MAP, SORTED_SYNSETS, get_class_names, build_id_to_breedid_map
     ML_ENABLED = True
-    INFERENCE_MODE = "onnx"
-    print("[INFO] ONNX Runtime ML module loaded successfully")
+    print("[INFO] ML module loaded successfully")
 except ImportError as e:
-    print(f"[INFO] ONNX Runtime not available: {e}")
-    print("[INFO] Falling back to PyTorch...")
-    # 降级尝试 PyTorch
-    try:
-        from ml.inference import init_inference_engine, identify_dog_breed, is_model_loaded
-        from ml.breed_mapping import STANFORD_BREED_MAP, SORTED_SYNSETS, get_class_names, build_id_to_breedid_map
-        ML_ENABLED = True
-        INFERENCE_MODE = "pytorch"
-        print("[INFO] PyTorch ML module loaded successfully")
-    except ImportError as e2:
-        print(f"[WARNING] PyTorch ML module not available: {e2}")
-        print("[WARNING] Using mock identification mode (random results)")
-    except Exception as e2:
-        print(f"[WARNING] PyTorch ML module initialization failed: {e2}")
-        print("[WARNING] Using mock identification mode")
+    print(f"[WARNING] ML module not available: {e}")
+    print("[WARNING] Using mock identification mode (random results)")
 except Exception as e:
-    print(f"[WARNING] ONNX Runtime ML module initialization failed: {e}")
+    print(f"[WARNING] ML module initialization failed: {e}")
     print("[WARNING] Using mock identification mode")
 
 app = FastAPI(
@@ -118,72 +95,42 @@ stats_data["ml_model_info"] = None
 # ====== 应用启动事件: 加载ML模型 ======
 @app.on_event("startup")
 async def load_ml_model():
-    """应用启动时自动加载训练好的ML模型(如果可用)
-    优先级: ONNX Runtime > PyTorch > 模拟模式
-    """
+    """应用启动时自动加载训练好的ML模型(如果可用)"""
     if not ML_ENABLED:
         print("[Startup] ML module not installed, skipping model loading")
         return
 
     import os
 
-    # 构建模型路径
+    # 构建模型路径: backend/ml/models/best_model.pth (与 config.py 保持一致)
     base_dir = os.path.dirname(os.path.abspath(__file__))
-    onnx_model_path = os.path.join(base_dir, "ml", "models", "best_model.onnx")
-    pytorch_model_path = os.path.join(base_dir, "ml", "models", "best_model.pth")
+    model_path = os.path.join(base_dir, "ml", "models", "best_model.pth")
 
-    # 优先尝试 ONNX Runtime (体积小, 适合 Vercel)
-    if INFERENCE_MODE == "onnx":
-        if not os.path.exists(onnx_model_path):
-            print(f"[Startup] ONNX model file not found: {onnx_model_path}")
-            print("[Startup] Falling back to PyTorch...")
-        else:
-            try:
-                init_onnx_inference_engine(str(onnx_model_path))
-                stats_data["ml_loaded"] = True
-                stats_data["ml_model_info"] = {
-                    "model_path": onnx_model_path,
-                    "mode": "onnx",
-                    "classes": 120,
-                }
-                print(f"[Startup] ONNX ML model loaded successfully from: {onnx_model_path}")
-                print(f"[Startup]   Ready for real inference! (ONNX Runtime)")
-                return
-            except Exception as e:
-                print(f"[Startup] Failed to load ONNX model: {e}")
-                print("[Startup] Falling back to PyTorch...")
+    if not os.path.exists(model_path):
+        print(f"[Startup] Model file not found: {model_path}")
+        print("[Startup] Using mock identification mode")
+        return
 
-    # 降级尝试 PyTorch
-    if INFERENCE_MODE == "pytorch":
-        if not os.path.exists(pytorch_model_path):
-            print(f"[Startup] PyTorch model file not found: {pytorch_model_path}")
-            print("[Startup] Using mock identification mode")
-            return
+    try:
+        # 构建类别映射 (按 synset 字典序排列 = 模型输出索引顺序)
+        class_names = get_class_names()  # 120个中文名, 按模型index排列
+        id_to_breedid = build_id_to_breedid_map()  # {"0":"001", "1":"002", ...}
 
-        try:
-            # 构建类别映射
-            class_names = get_class_names()
-            id_to_breedid = build_id_to_breedid_map()
+        # 初始化推理引擎
+        init_inference_engine(str(model_path), class_names, id_to_breedid)
 
-            # 初始化推理引擎
-            init_inference_engine(str(pytorch_model_path), class_names, id_to_breedid)
-
-            stats_data["ml_loaded"] = True
-            stats_data["ml_model_info"] = {
-                "model_path": pytorch_model_path,
-                "mode": "pytorch",
-                "classes": len(class_names),
-                "device": "ml" if is_model_loaded() else "none",
-            }
-            print(f"[Startup] PyTorch ML model loaded successfully from: {pytorch_model_path}")
-            print(f"[Startup]   Ready for real inference! (PyTorch)")
-            return
-        except Exception as e:
-            print(f"[Startup] Failed to load PyTorch model: {e}")
-            print("[Startup] Falling back to mock mode")
-
-    # 都失败时，保持 mock 模式
-    print("[Startup] No ML model loaded, using mock identification mode")
+        stats_data["ml_loaded"] = True
+        stats_data["ml_model_info"] = {
+            "model_path": model_path,
+            "classes": len(class_names),
+            "device": "ml" if is_model_loaded() else "none",
+        }
+        print(f"[Startup] ML model loaded successfully from: {model_path}")
+        print(f"[Startup]   Classes: {len(class_names)} breeds")
+        print(f"[Startup]   Ready for real inference!")
+    except Exception as e:
+        print(f"[Startup] Failed to load ML model: {e}")
+        print("[Startup] Falling back to mock mode")
 
 # ====== 请求/响应模型 ======
 
@@ -335,12 +282,7 @@ async def identify_breed(request: Request, body: IdentifyRequest):
         # ====== 优先使用ML推理, 降级为模拟模式 ======
         if stats_data.get("ml_loaded", False) and ML_ENABLED:
             # 使用真实的ML模型进行品种识别
-            if INFERENCE_MODE == "onnx":
-                result = identify_dog_breed_onnx(body.image, top_k)
-            elif INFERENCE_MODE == "pytorch":
-                result = identify_dog_breed(body.image, top_k)
-            else:
-                result = mock_identify(body.image, top_k)
+            result = identify_dog_breed(body.image, top_k)
         else:
             # ML不可用时使用随机模拟(保持API契约不变)
             result = mock_identify(body.image, top_k)
@@ -382,12 +324,7 @@ async def identify_batch(request: Request, body: BatchIdentifyRequest):
     for i, img in enumerate(body.images):
         try:
             if use_ml:
-                if INFERENCE_MODE == "onnx":
-                    result = identify_dog_breed_onnx(img, body.top_k)
-                elif INFERENCE_MODE == "pytorch":
-                    result = identify_dog_breed(img, body.top_k)
-                else:
-                    result = mock_identify(img, body.top_k)
+                result = identify_dog_breed(img, body.top_k)
             else:
                 result = mock_identify(img, body.top_k)
             results.append({

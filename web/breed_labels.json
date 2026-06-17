@@ -1,0 +1,845 @@
+{
+  "num_classes": 120,
+  "labels": [
+    {
+      "class_idx": 0,
+      "breed_id": "001",
+      "name_zh": "吉娃娃",
+      "name_en": "Chihuahua",
+      "synset_id": "n02085620"
+    },
+    {
+      "class_idx": 1,
+      "breed_id": "002",
+      "name_zh": "日本狆",
+      "name_en": "Japanese_spaniel",
+      "synset_id": "n02085782"
+    },
+    {
+      "class_idx": 2,
+      "breed_id": "003",
+      "name_zh": "马尔济斯犬",
+      "name_en": "Maltese_dog",
+      "synset_id": "n02085936"
+    },
+    {
+      "class_idx": 3,
+      "breed_id": "004",
+      "name_zh": "北京犬",
+      "name_en": "Pekinese",
+      "synset_id": "n02086079"
+    },
+    {
+      "class_idx": 4,
+      "breed_id": "005",
+      "name_zh": "西施犬",
+      "name_en": "Shih-Tzu",
+      "synset_id": "n02086240"
+    },
+    {
+      "class_idx": 5,
+      "breed_id": "006",
+      "name_zh": "骑士查理王小猎犬",
+      "name_en": "Blenheim_spaniel",
+      "synset_id": "n02086646"
+    },
+    {
+      "class_idx": 6,
+      "breed_id": "007",
+      "name_zh": "蝴蝶犬",
+      "name_en": "papillon",
+      "synset_id": "n02086910"
+    },
+    {
+      "class_idx": 7,
+      "breed_id": "008",
+      "name_zh": "玩具梗犬",
+      "name_en": "toy_terrier",
+      "synset_id": "n02087046"
+    },
+    {
+      "class_idx": 8,
+      "breed_id": "009",
+      "name_zh": "罗德西亚脊背犬",
+      "name_en": "Rhodesian_ridgeback",
+      "synset_id": "n02087394"
+    },
+    {
+      "class_idx": 9,
+      "breed_id": "010",
+      "name_zh": "阿富汗猎犬",
+      "name_en": "Afghan_hound",
+      "synset_id": "n02088094"
+    },
+    {
+      "class_idx": 10,
+      "breed_id": "011",
+      "name_zh": "巴吉度猎犬",
+      "name_en": "basset",
+      "synset_id": "n02088238"
+    },
+    {
+      "class_idx": 11,
+      "breed_id": "012",
+      "name_zh": "比格犬",
+      "name_en": "beagle",
+      "synset_id": "n02088364"
+    },
+    {
+      "class_idx": 12,
+      "breed_id": "013",
+      "name_zh": "寻血猎犬",
+      "name_en": "bloodhound",
+      "synset_id": "n02088466"
+    },
+    {
+      "class_idx": 13,
+      "breed_id": "014",
+      "name_zh": "蓝斑猎浣熊犬",
+      "name_en": "bluetick",
+      "synset_id": "n02088632"
+    },
+    {
+      "class_idx": 14,
+      "breed_id": "015",
+      "name_zh": "黑棕猎浣熊犬",
+      "name_en": "black-and-tan_coonhound",
+      "synset_id": "n02089078"
+    },
+    {
+      "class_idx": 15,
+      "breed_id": "016",
+      "name_zh": "步行猎犬",
+      "name_en": "Walker_hound",
+      "synset_id": "n02089867"
+    },
+    {
+      "class_idx": 16,
+      "breed_id": "017",
+      "name_zh": "英国猎狐犬",
+      "name_en": "English_foxhound",
+      "synset_id": "n02089973"
+    },
+    {
+      "class_idx": 17,
+      "breed_id": "018",
+      "name_zh": "红骨猎浣熊犬",
+      "name_en": "redbone",
+      "synset_id": "n02090379"
+    },
+    {
+      "class_idx": 18,
+      "breed_id": "019",
+      "name_zh": "苏俄猎狼犬",
+      "name_en": "borzoi",
+      "synset_id": "n02090622"
+    },
+    {
+      "class_idx": 19,
+      "breed_id": "020",
+      "name_zh": "爱尔兰猎狼犬",
+      "name_en": "Irish_wolfhound",
+      "synset_id": "n02090721"
+    },
+    {
+      "class_idx": 20,
+      "breed_id": "021",
+      "name_zh": "意大利灵缇",
+      "name_en": "Italian_greyhound",
+      "synset_id": "n02091032"
+    },
+    {
+      "class_idx": 21,
+      "breed_id": "022",
+      "name_zh": "惠比特犬",
+      "name_en": "whippet",
+      "synset_id": "n02091134"
+    },
+    {
+      "class_idx": 22,
+      "breed_id": "023",
+      "name_zh": "伊比赞猎犬",
+      "name_en": "Ibizan_hound",
+      "synset_id": "n02091244"
+    },
+    {
+      "class_idx": 23,
+      "breed_id": "024",
+      "name_zh": "挪威猎麋犬",
+      "name_en": "Norwegian_elkhound",
+      "synset_id": "n02091467"
+    },
+    {
+      "class_idx": 24,
+      "breed_id": "025",
+      "name_zh": "水獭猎犬",
+      "name_en": "otterhound",
+      "synset_id": "n02091635"
+    },
+    {
+      "class_idx": 25,
+      "breed_id": "026",
+      "name_zh": "萨路基猎犬",
+      "name_en": "Saluki",
+      "synset_id": "n02091831"
+    },
+    {
+      "class_idx": 26,
+      "breed_id": "027",
+      "name_zh": "苏格兰猎鹿犬",
+      "name_en": "Scottish_deerhound",
+      "synset_id": "n02092002"
+    },
+    {
+      "class_idx": 27,
+      "breed_id": "028",
+      "name_zh": "威玛猎犬",
+      "name_en": "Weimaraner",
+      "synset_id": "n02092339"
+    },
+    {
+      "class_idx": 28,
+      "breed_id": "029",
+      "name_zh": "斯塔福郡斗牛梗",
+      "name_en": "Staffordshire_bullterrier",
+      "synset_id": "n02093256"
+    },
+    {
+      "class_idx": 29,
+      "breed_id": "030",
+      "name_zh": "美国斯塔福郡梗",
+      "name_en": "American_Staffordshire_terrier",
+      "synset_id": "n02093428"
+    },
+    {
+      "class_idx": 30,
+      "breed_id": "031",
+      "name_zh": "贝灵顿梗",
+      "name_en": "Bedlington_terrier",
+      "synset_id": "n02093647"
+    },
+    {
+      "class_idx": 31,
+      "breed_id": "032",
+      "name_zh": "边境梗",
+      "name_en": "Border_terrier",
+      "synset_id": "n02093754"
+    },
+    {
+      "class_idx": 32,
+      "breed_id": "033",
+      "name_zh": "凯利蓝梗",
+      "name_en": "Kerry_blue_terrier",
+      "synset_id": "n02093859"
+    },
+    {
+      "class_idx": 33,
+      "breed_id": "034",
+      "name_zh": "爱尔兰梗",
+      "name_en": "Irish_terrier",
+      "synset_id": "n02093991"
+    },
+    {
+      "class_idx": 34,
+      "breed_id": "035",
+      "name_zh": "诺福克梗",
+      "name_en": "Norfolk_terrier",
+      "synset_id": "n02094114"
+    },
+    {
+      "class_idx": 35,
+      "breed_id": "036",
+      "name_zh": "诺里奇梗",
+      "name_en": "Norwich_terrier",
+      "synset_id": "n02094258"
+    },
+    {
+      "class_idx": 36,
+      "breed_id": "037",
+      "name_zh": "约克夏梗",
+      "name_en": "Yorkshire_terrier",
+      "synset_id": "n02094433"
+    },
+    {
+      "class_idx": 37,
+      "breed_id": "038",
+      "name_zh": "刚毛猎狐梗",
+      "name_en": "wire-haired_fox_terrier",
+      "synset_id": "n02095314"
+    },
+    {
+      "class_idx": 38,
+      "breed_id": "039",
+      "name_zh": "湖畔梗",
+      "name_en": "Lakeland_terrier",
+      "synset_id": "n02095570"
+    },
+    {
+      "class_idx": 39,
+      "breed_id": "040",
+      "name_zh": "西里汉梗",
+      "name_en": "Sealyham_terrier",
+      "synset_id": "n02095889"
+    },
+    {
+      "class_idx": 40,
+      "breed_id": "041",
+      "name_zh": "万能梗",
+      "name_en": "Airedale",
+      "synset_id": "n02096051"
+    },
+    {
+      "class_idx": 41,
+      "breed_id": "042",
+      "name_zh": "凯恩梗",
+      "name_en": "cairn",
+      "synset_id": "n02096177"
+    },
+    {
+      "class_idx": 42,
+      "breed_id": "043",
+      "name_zh": "澳大利亚梗",
+      "name_en": "Australian_terrier",
+      "synset_id": "n02096294"
+    },
+    {
+      "class_idx": 43,
+      "breed_id": "044",
+      "name_zh": "丹迪丁蒙梗",
+      "name_en": "Dandie_Dinmont",
+      "synset_id": "n02096437"
+    },
+    {
+      "class_idx": 44,
+      "breed_id": "045",
+      "name_zh": "波士顿梗",
+      "name_en": "Boston_bull",
+      "synset_id": "n02096585"
+    },
+    {
+      "class_idx": 45,
+      "breed_id": "046",
+      "name_zh": "迷你雪纳瑞",
+      "name_en": "miniature_schnauzer",
+      "synset_id": "n02097047"
+    },
+    {
+      "class_idx": 46,
+      "breed_id": "047",
+      "name_zh": "巨型雪纳瑞",
+      "name_en": "giant_schnauzer",
+      "synset_id": "n02097130"
+    },
+    {
+      "class_idx": 47,
+      "breed_id": "048",
+      "name_zh": "标准雪纳瑞",
+      "name_en": "standard_schnauzer",
+      "synset_id": "n02097209"
+    },
+    {
+      "class_idx": 48,
+      "breed_id": "049",
+      "name_zh": "苏格兰梗",
+      "name_en": "Scotch_terrier",
+      "synset_id": "n02097298"
+    },
+    {
+      "class_idx": 49,
+      "breed_id": "050",
+      "name_zh": "西藏梗",
+      "name_en": "Tibetan_terrier",
+      "synset_id": "n02097474"
+    },
+    {
+      "class_idx": 50,
+      "breed_id": "051",
+      "name_zh": "丝毛梗",
+      "name_en": "silky_terrier",
+      "synset_id": "n02097658"
+    },
+    {
+      "class_idx": 51,
+      "breed_id": "052",
+      "name_zh": "软毛麦色梗",
+      "name_en": "soft-coated_wheaten_terrier",
+      "synset_id": "n02098105"
+    },
+    {
+      "class_idx": 52,
+      "breed_id": "053",
+      "name_zh": "西高地白梗",
+      "name_en": "West_Highland_white_terrier",
+      "synset_id": "n02098286"
+    },
+    {
+      "class_idx": 53,
+      "breed_id": "054",
+      "name_zh": "拉萨犬",
+      "name_en": "Lhasa",
+      "synset_id": "n02098413"
+    },
+    {
+      "class_idx": 54,
+      "breed_id": "055",
+      "name_zh": "平毛寻回犬",
+      "name_en": "flat-coated_retriever",
+      "synset_id": "n02099267"
+    },
+    {
+      "class_idx": 55,
+      "breed_id": "056",
+      "name_zh": "卷毛寻回犬",
+      "name_en": "curly-coated_retriever",
+      "synset_id": "n02099429"
+    },
+    {
+      "class_idx": 56,
+      "breed_id": "057",
+      "name_zh": "金毛寻回犬",
+      "name_en": "golden_retriever",
+      "synset_id": "n02099601"
+    },
+    {
+      "class_idx": 57,
+      "breed_id": "058",
+      "name_zh": "拉布拉多寻回犬",
+      "name_en": "Labrador_retriever",
+      "synset_id": "n02099712"
+    },
+    {
+      "class_idx": 58,
+      "breed_id": "059",
+      "name_zh": "切萨皮克湾寻回犬",
+      "name_en": "Chesapeake_Bay_retriever",
+      "synset_id": "n02099849"
+    },
+    {
+      "class_idx": 59,
+      "breed_id": "060",
+      "name_zh": "德国短毛指示犬",
+      "name_en": "German_short-haired_pointer",
+      "synset_id": "n02100236"
+    },
+    {
+      "class_idx": 60,
+      "breed_id": "061",
+      "name_zh": "匈牙利维兹拉犬",
+      "name_en": "vizsla",
+      "synset_id": "n02100583"
+    },
+    {
+      "class_idx": 61,
+      "breed_id": "062",
+      "name_zh": "英国雪达犬",
+      "name_en": "English_setter",
+      "synset_id": "n02100735"
+    },
+    {
+      "class_idx": 62,
+      "breed_id": "063",
+      "name_zh": "爱尔兰雪达犬",
+      "name_en": "Irish_setter",
+      "synset_id": "n02100877"
+    },
+    {
+      "class_idx": 63,
+      "breed_id": "064",
+      "name_zh": "戈登雪达犬",
+      "name_en": "Gordon_setter",
+      "synset_id": "n02101006"
+    },
+    {
+      "class_idx": 64,
+      "breed_id": "065",
+      "name_zh": "布列塔尼犬",
+      "name_en": "Brittany_spaniel",
+      "synset_id": "n02101388"
+    },
+    {
+      "class_idx": 65,
+      "breed_id": "066",
+      "name_zh": "克伦伯猎鹬犬",
+      "name_en": "clumber",
+      "synset_id": "n02101556"
+    },
+    {
+      "class_idx": 66,
+      "breed_id": "067",
+      "name_zh": "英国激飞猎犬",
+      "name_en": "English_springer",
+      "synset_id": "n02102040"
+    },
+    {
+      "class_idx": 67,
+      "breed_id": "068",
+      "name_zh": "威尔士激飞猎犬",
+      "name_en": "Welsh_springer_spaniel",
+      "synset_id": "n02102177"
+    },
+    {
+      "class_idx": 68,
+      "breed_id": "069",
+      "name_zh": "可卡犬",
+      "name_en": "cocker_spaniel",
+      "synset_id": "n02102318"
+    },
+    {
+      "class_idx": 69,
+      "breed_id": "070",
+      "name_zh": "萨塞克斯猎犬",
+      "name_en": "Sussex_spaniel",
+      "synset_id": "n02102480"
+    },
+    {
+      "class_idx": 70,
+      "breed_id": "071",
+      "name_zh": "爱尔兰水猎犬",
+      "name_en": "Irish_water_spaniel",
+      "synset_id": "n02102973"
+    },
+    {
+      "class_idx": 71,
+      "breed_id": "072",
+      "name_zh": "库瓦兹犬",
+      "name_en": "kuvasz",
+      "synset_id": "n02104029"
+    },
+    {
+      "class_idx": 72,
+      "breed_id": "073",
+      "name_zh": "史奇派克犬",
+      "name_en": "schipperke",
+      "synset_id": "n02104365"
+    },
+    {
+      "class_idx": 73,
+      "breed_id": "074",
+      "name_zh": "格罗安达犬",
+      "name_en": "groenendael",
+      "synset_id": "n02105056"
+    },
+    {
+      "class_idx": 74,
+      "breed_id": "075",
+      "name_zh": "比利时马林诺斯犬",
+      "name_en": "malinois",
+      "synset_id": "n02105162"
+    },
+    {
+      "class_idx": 75,
+      "breed_id": "076",
+      "name_zh": "伯瑞犬",
+      "name_en": "briard",
+      "synset_id": "n02105251"
+    },
+    {
+      "class_idx": 76,
+      "breed_id": "077",
+      "name_zh": "澳大利亚凯尔皮犬",
+      "name_en": "kelpie",
+      "synset_id": "n02105412"
+    },
+    {
+      "class_idx": 77,
+      "breed_id": "078",
+      "name_zh": "可蒙犬",
+      "name_en": "komondor",
+      "synset_id": "n02105505"
+    },
+    {
+      "class_idx": 78,
+      "breed_id": "079",
+      "name_zh": "英国古代牧羊犬",
+      "name_en": "Old_English_sheepdog",
+      "synset_id": "n02105641"
+    },
+    {
+      "class_idx": 79,
+      "breed_id": "080",
+      "name_zh": "喜乐蒂牧羊犬",
+      "name_en": "Shetland_sheepdog",
+      "synset_id": "n02105855"
+    },
+    {
+      "class_idx": 80,
+      "breed_id": "081",
+      "name_zh": "柯利牧羊犬",
+      "name_en": "collie",
+      "synset_id": "n02106030"
+    },
+    {
+      "class_idx": 81,
+      "breed_id": "082",
+      "name_zh": "边境牧羊犬",
+      "name_en": "Border_collie",
+      "synset_id": "n02106166"
+    },
+    {
+      "class_idx": 82,
+      "breed_id": "083",
+      "name_zh": "法兰德斯牧牛犬",
+      "name_en": "Bouvier_des_Flandres",
+      "synset_id": "n02106382"
+    },
+    {
+      "class_idx": 83,
+      "breed_id": "084",
+      "name_zh": "罗威纳犬",
+      "name_en": "Rottweiler",
+      "synset_id": "n02106550"
+    },
+    {
+      "class_idx": 84,
+      "breed_id": "085",
+      "name_zh": "德国牧羊犬",
+      "name_en": "German_shepherd",
+      "synset_id": "n02106662"
+    },
+    {
+      "class_idx": 85,
+      "breed_id": "086",
+      "name_zh": "杜宾犬",
+      "name_en": "Doberman",
+      "synset_id": "n02107142"
+    },
+    {
+      "class_idx": 86,
+      "breed_id": "087",
+      "name_zh": "迷你杜宾犬",
+      "name_en": "miniature_pinscher",
+      "synset_id": "n02107312"
+    },
+    {
+      "class_idx": 87,
+      "breed_id": "088",
+      "name_zh": "大瑞士山地犬",
+      "name_en": "Greater_Swiss_Mountain_dog",
+      "synset_id": "n02107574"
+    },
+    {
+      "class_idx": 88,
+      "breed_id": "089",
+      "name_zh": "伯恩山犬",
+      "name_en": "Bernese_mountain_dog",
+      "synset_id": "n02107683"
+    },
+    {
+      "class_idx": 89,
+      "breed_id": "090",
+      "name_zh": "阿彭策尔山犬",
+      "name_en": "Appenzeller",
+      "synset_id": "n02107908"
+    },
+    {
+      "class_idx": 90,
+      "breed_id": "091",
+      "name_zh": "恩特雷布赫山地犬",
+      "name_en": "EntleBucher",
+      "synset_id": "n02108000"
+    },
+    {
+      "class_idx": 91,
+      "breed_id": "092",
+      "name_zh": "拳师犬",
+      "name_en": "boxer",
+      "synset_id": "n02108089"
+    },
+    {
+      "class_idx": 92,
+      "breed_id": "093",
+      "name_zh": "斗牛獒犬",
+      "name_en": "bull_mastiff",
+      "synset_id": "n02108422"
+    },
+    {
+      "class_idx": 93,
+      "breed_id": "094",
+      "name_zh": "藏獒",
+      "name_en": "Tibetan_mastiff",
+      "synset_id": "n02108551"
+    },
+    {
+      "class_idx": 94,
+      "breed_id": "095",
+      "name_zh": "法国斗牛犬",
+      "name_en": "French_bulldog",
+      "synset_id": "n02108915"
+    },
+    {
+      "class_idx": 95,
+      "breed_id": "096",
+      "name_zh": "大丹犬",
+      "name_en": "Great_Dane",
+      "synset_id": "n02109047"
+    },
+    {
+      "class_idx": 96,
+      "breed_id": "097",
+      "name_zh": "圣伯纳犬",
+      "name_en": "Saint_Bernard",
+      "synset_id": "n02109525"
+    },
+    {
+      "class_idx": 97,
+      "breed_id": "098",
+      "name_zh": "爱斯基摩犬",
+      "name_en": "Eskimo_dog",
+      "synset_id": "n02109961"
+    },
+    {
+      "class_idx": 98,
+      "breed_id": "099",
+      "name_zh": "阿拉斯加雪橇犬",
+      "name_en": "malamute",
+      "synset_id": "n02110063"
+    },
+    {
+      "class_idx": 99,
+      "breed_id": "100",
+      "name_zh": "西伯利亚雪橇犬",
+      "name_en": "Siberian_husky",
+      "synset_id": "n02110185"
+    },
+    {
+      "class_idx": 100,
+      "breed_id": "101",
+      "name_zh": "猴面犬",
+      "name_en": "affenpinscher",
+      "synset_id": "n02110627"
+    },
+    {
+      "class_idx": 101,
+      "breed_id": "102",
+      "name_zh": "巴辛吉犬",
+      "name_en": "basenji",
+      "synset_id": "n02110806"
+    },
+    {
+      "class_idx": 102,
+      "breed_id": "103",
+      "name_zh": "巴哥犬",
+      "name_en": "pug",
+      "synset_id": "n02110958"
+    },
+    {
+      "class_idx": 103,
+      "breed_id": "104",
+      "name_zh": "莱昂贝格犬",
+      "name_en": "Leonberg",
+      "synset_id": "n02111129"
+    },
+    {
+      "class_idx": 104,
+      "breed_id": "105",
+      "name_zh": "纽芬兰犬",
+      "name_en": "Newfoundland",
+      "synset_id": "n02111277"
+    },
+    {
+      "class_idx": 105,
+      "breed_id": "106",
+      "name_zh": "大白熊犬",
+      "name_en": "Great_Pyrenees",
+      "synset_id": "n02111500"
+    },
+    {
+      "class_idx": 106,
+      "breed_id": "107",
+      "name_zh": "萨摩耶犬",
+      "name_en": "Samoyed",
+      "synset_id": "n02111889"
+    },
+    {
+      "class_idx": 107,
+      "breed_id": "108",
+      "name_zh": "博美犬",
+      "name_en": "Pomeranian",
+      "synset_id": "n02112018"
+    },
+    {
+      "class_idx": 108,
+      "breed_id": "109",
+      "name_zh": "松狮犬",
+      "name_en": "chow",
+      "synset_id": "n02112137"
+    },
+    {
+      "class_idx": 109,
+      "breed_id": "110",
+      "name_zh": "荷兰毛狮犬",
+      "name_en": "keeshond",
+      "synset_id": "n02112350"
+    },
+    {
+      "class_idx": 110,
+      "breed_id": "111",
+      "name_zh": "布鲁塞尔格里芬犬",
+      "name_en": "Brabancon_griffon",
+      "synset_id": "n02112706"
+    },
+    {
+      "class_idx": 111,
+      "breed_id": "112",
+      "name_zh": "彭布罗克威尔士柯基犬",
+      "name_en": "Pembroke",
+      "synset_id": "n02113023"
+    },
+    {
+      "class_idx": 112,
+      "breed_id": "113",
+      "name_zh": "卡迪根威尔士柯基犬",
+      "name_en": "Cardigan",
+      "synset_id": "n02113186"
+    },
+    {
+      "class_idx": 113,
+      "breed_id": "114",
+      "name_zh": "玩具贵宾犬",
+      "name_en": "toy_poodle",
+      "synset_id": "n02113624"
+    },
+    {
+      "class_idx": 114,
+      "breed_id": "115",
+      "name_zh": "迷你贵宾犬",
+      "name_en": "miniature_poodle",
+      "synset_id": "n02113712"
+    },
+    {
+      "class_idx": 115,
+      "breed_id": "116",
+      "name_zh": "标准贵宾犬",
+      "name_en": "standard_poodle",
+      "synset_id": "n02113799"
+    },
+    {
+      "class_idx": 116,
+      "breed_id": "117",
+      "name_zh": "墨西哥无毛犬",
+      "name_en": "Mexican_hairless",
+      "synset_id": "n02113978"
+    },
+    {
+      "class_idx": 117,
+      "breed_id": "118",
+      "name_zh": "澳洲野犬",
+      "name_en": "dingo",
+      "synset_id": "n02115641"
+    },
+    {
+      "class_idx": 118,
+      "breed_id": "119",
+      "name_zh": "豺犬",
+      "name_en": "dhole",
+      "synset_id": "n02115913"
+    },
+    {
+      "class_idx": 119,
+      "breed_id": "120",
+      "name_zh": "非洲猎犬",
+      "name_en": "African_hunting_dog",
+      "synset_id": "n02116738"
+    }
+  ]
+}

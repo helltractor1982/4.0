@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>犬博士 Dog Doctor - AI 犬种智能识别</title>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js"></script>
 <style>
 /* ====== CSS Reset & Variables ====== */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -226,6 +227,25 @@ body{
   color:var(--text-muted);font-size:0.85rem;margin-bottom:16px;
 }
 .btn-group{display:flex;gap:12px;flex-wrap:wrap}
+
+/* ====== Model Status ====== */
+.model-status{
+  display:flex;align-items:center;gap:10px;
+  margin-top:16px;padding:10px 16px;
+  background:rgba(74,144,217,0.08);
+  border-radius:var(--radius-sm);
+  font-size:0.85rem;color:var(--accent);
+}
+.ms-dot{
+  width:8px;height:8px;
+  background:var(--accent);
+  border-radius:50%;
+  animation:msPulse 1.5s ease-in-out infinite;
+}
+@keyframes msPulse{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:0.4;transform:scale(0.8)}
+}
 
 /* ====== Buttons ====== */
 .btn{
@@ -789,8 +809,20 @@ body{
     </div>
     <h1>您的狗狗是什么品种？</h1>
     <p>上传狗狗照片，AI 即刻识别品种，提供详细百科知识。覆盖 Stanford Dogs 数据集全部 120 个品种。</p>
-    <!-- Quick Stats - Only Model Card -->
+    <!-- Quick Stats -->
     <div class="hero-stats" id="heroStats">
+      <div class="hero-stat">
+        <div class="hero-stat-num" id="statBreeds">120</div>
+        <div class="hero-stat-label">犬种识别</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num" id="statCats">7</div>
+        <div class="hero-stat-label">犬种类别</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num" id="statAccuracy">92%</div>
+        <div class="hero-stat-label">Top-5 准确率</div>
+      </div>
       <div class="hero-stat">
         <div class="hero-stat-num" id="statModel">ResNet50</div>
         <div class="hero-stat-label">AI 模型</div>
@@ -829,6 +861,12 @@ body{
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- Model Status -->
+  <div class="model-status" id="modelStatus" style="display:none">
+    <div class="ms-dot"></div>
+    <span class="ms-text">AI模型就绪</span>
   </div>
 </section>
 
@@ -1047,13 +1085,18 @@ body{
 
 <script>
 // ====== Global State ======
-const API_BASE = '';
 let allBreeds = [];
 let selectedFile = null;
 let currentFilter = 'all';
 let currentSearch = '';
 let breedIndex = {}; // breed_id -> breed data
 let nameZhIndex = {}; // name_zh -> breed data (for cross-ref from ML results)
+
+// ====== ONNX Model State ======
+let ortSession = null;
+let modelLoading = false;
+let modelLoaded = false;
+let breedLabels = []; // class_idx -> {breed_id, name_zh, name_en}
 
 // ====== Dog Emojis by group ======
 const breedEmojis = {
@@ -1089,34 +1132,38 @@ document.addEventListener('DOMContentLoaded',()=>{
   setupDragDrop();
   setupScrollTop();
   loadBreeds();
+  loadBreedLabels();
+  // Background preload: start loading ONNX model (non-blocking)
+  setTimeout(()=>loadModel(), 2000);
 });
 
-// Load all breeds from API
+// Load all breeds from static JSON (Vercel deployment)
 async function loadBreeds(){
   try{
-    const resp = await fetch(`${API_BASE}/api/breeds?size=200`);
+    const resp = await fetch('breeds.json');
     const data = await resp.json();
     if(data.code===0 && data.data){
       allBreeds = data.data.breeds || data.data.items || data.data;
     }
   }catch(e){
-    console.warn('API load failed, trying fallback:',e);
-    try{
-      const resp = await fetch(`${API_BASE}/api/breeds?size=200`);
-      const data = await resp.json();
-      if(Array.isArray(data)) allBreeds = data;
-      else if(data.data && Array.isArray(data.data)) allBreeds = data.data;
-      else if(data.breeds) allBreeds = data.breeds;
-    }catch(e2){
-      showToast('百科数据加载失败，请刷新页面');
-    }
+    console.warn('breeds.json load failed:',e);
+    showToast('百科数据加载失败，请刷新页面');
+    return;
   }
   breedIndex = {};
   nameZhIndex = {};
   allBreeds.forEach(b=>{ breedIndex[b.breed_id]=b; nameZhIndex[b.name_zh]=b; });
+  updateHeroStats();
   renderBreeds();
 }
 
+function updateHeroStats(){
+  if(!allBreeds.length) return;
+  document.getElementById('statBreeds').textContent = allBreeds.length;
+  // Count unique size categories
+  const sizes = new Set(allBreeds.map(b=>b.size).filter(Boolean));
+  document.getElementById('statCats').textContent = sizes.size || 7;
+}
 
 // ====== Drag & Drop ======
 function setupDragDrop(){
@@ -1184,7 +1231,7 @@ function formatSize(bytes){
   return (bytes/1048576).toFixed(1)+' MB';
 }
 
-// ====== Identify ======
+// ====== Identify (Browser-side ONNX Inference) ======
 async function startIdentify(){
   if(!selectedFile){showToast('请先选择图片');return;}
   const btn = document.getElementById('identifyBtn');
@@ -1192,21 +1239,20 @@ async function startIdentify(){
   btn.classList.add('btn-loading');
   btn.innerHTML = '识别中';
 
+  // Show model status if not loaded
+  const statusEl = document.getElementById('modelStatus');
+  if(!modelLoaded && statusEl){ statusEl.style.display='flex'; }
+
   try{
-    const base64 = await fileToBase64(selectedFile);
-    const resp = await fetch(`${API_BASE}/api/identify`,{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({image:base64,top_k:3})
-    });
-    const result = await resp.json();
-    if(result.code===0){
-      renderResults(result.data);
-    }else{
-      showToast(result.message||'识别失败');
-    }
+    const img = document.getElementById('previewImg');
+    const data = await runInference(img);
+    renderResults(data);
+
+    // Hide model status on success
+    if(statusEl) statusEl.style.display='none';
   }catch(e){
-    showToast('网络错误，请重试');
+    console.error('识别失败:', e);
+    showToast('识别失败: '+ (e.message||'请刷新页面重试'));
   }finally{
     btn.disabled = false;
     btn.classList.remove('btn-loading');
@@ -1223,6 +1269,149 @@ function fileToBase64(file){
   });
 }
 
+// ====== Breed Labels Loading ======
+async function loadBreedLabels(){
+  try{
+    const resp = await fetch('breed_labels.json');
+    const data = await resp.json();
+    breedLabels = data.labels.sort((a,b)=>a.class_idx-b.class_idx);
+    console.log('[ONNX] 品种标签加载完成:', breedLabels.length, '个品种');
+  }catch(e){
+    console.warn('[ONNX] 品种标签加载失败:', e);
+  }
+}
+
+// ====== ONNX Model Loading ======
+async function loadModel(){
+  if(ortSession) return true;
+  if(modelLoading) return false;
+
+  const statusEl = document.getElementById('modelStatus');
+  modelLoading = true;
+  if(statusEl){ statusEl.style.display='flex'; statusEl.querySelector('.ms-text').textContent='正在加载AI模型...'; }
+
+  try{
+    // Configure ONNX Runtime WASM
+    ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/';
+    ort.env.wasm.numThreads = 1; // Single thread for better compatibility
+    
+    const modelPath = 'model.onnx';
+    ortSession = await ort.InferenceSession.create(modelPath, {
+      executionProviders: ['wasm'],
+      graphOptimizationLevel: 'all'
+    });
+    modelLoaded = true;
+    if(statusEl){ statusEl.querySelector('.ms-text').textContent='AI模型就绪'; }
+    console.log('[ONNX] 模型加载完成');
+    return true;
+  }catch(e){
+    console.error('[ONNX] 模型加载失败:', e);
+    if(statusEl){ statusEl.querySelector('.ms-text').textContent='模型加载失败，请刷新重试'; }
+    showToast('AI模型加载失败，请刷新页面重试');
+    return false;
+  }finally{
+    modelLoading = false;
+  }
+}
+
+// ====== Image Preprocessing (Canvas-based) ======
+function preprocessImage(imgElement){
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+
+  // Resize: shorter side = 256, keep aspect ratio
+  const resizeSize = 256;
+  let w = imgElement.naturalWidth;
+  let h = imgElement.naturalHeight;
+  const scale = resizeSize / Math.min(w, h);
+  w = Math.round(w * scale);
+  h = Math.round(h * scale);
+
+  // Center crop to 224x224
+  const cropSize = 224;
+  const left = Math.round((w - cropSize) / 2);
+  const top = Math.round((h - cropSize) / 2);
+
+  canvas.width = cropSize;
+  canvas.height = cropSize;
+  ctx.drawImage(imgElement, left, top, cropSize, cropSize, 0, 0, cropSize, cropSize);
+
+  // Get pixel data [0,255]
+  const imageData = ctx.getImageData(0, 0, cropSize, cropSize);
+  const pixels = imageData.data;
+
+  // NCHW + Normalize
+  const mean = [0.485, 0.456, 0.406];
+  const std = [0.229, 0.224, 0.225];
+  const planeSize = cropSize * cropSize;
+  const input = new Float32Array(3 * planeSize);
+
+  for(let y=0; y<cropSize; y++){
+    for(let x=0; x<cropSize; x++){
+      const srcIdx = (y * cropSize + x) * 4;
+      const dstIdx = y * cropSize + x;
+      input[dstIdx] = (pixels[srcIdx]/255.0 - mean[0]) / std[0];           // R
+      input[planeSize + dstIdx] = (pixels[srcIdx+1]/255.0 - mean[1]) / std[1]; // G
+      input[2*planeSize + dstIdx] = (pixels[srcIdx+2]/255.0 - mean[2]) / std[2]; // B
+    }
+  }
+
+  return input;
+}
+
+// ====== Softmax ======
+function softmax(logits){
+  const max = Math.max(...logits);
+  const exp = logits.map(x=>Math.exp(x - max));
+  const sum = exp.reduce((a,b)=>a+b,0);
+  return exp.map(x=>x/sum);
+}
+
+// ====== Top-K ======
+function topKIndices(probs, k){
+  return probs
+    .map((p,i)=>({class_idx:i, prob:p}))
+    .sort((a,b)=>b.prob-a.prob)
+    .slice(0,k);
+}
+
+// ====== ONNX Inference ======
+async function runInference(imageElement){
+  const t0 = performance.now();
+
+  if(!ortSession){
+    const loaded = await loadModel();
+    if(!loaded) throw new Error('模型加载失败');
+  }
+
+  const input = preprocessImage(imageElement);
+  const tensor = new ort.Tensor('float32', input, [1, 3, 224, 224]);
+
+  const feeds = {input: tensor};
+  const results = await ortSession.run(feeds);
+  const logits = Array.from(results.output.data);
+
+  const probs = softmax(logits);
+  const topResults = topKIndices(probs, 3);
+
+  const t1 = performance.now();
+  const inferenceTimeMs = Math.round(t1 - t0);
+
+  // Map class_idx to breed info
+  const mapped = topResults.map(r=>{
+    const label = breedLabels[r.class_idx] || {};
+    return {
+      breed_id: label.breed_id || String(r.class_idx+1).padStart(3,'0'),
+      name_zh: label.name_zh || '未知品种',
+      name_en: label.name_en || 'unknown',
+      class_idx: r.class_idx,
+      confidence: r.prob
+    };
+  });
+
+  return {results: mapped, inference_time_ms: inferenceTimeMs};
+}
+
 function renderResults(data){
   const section = document.getElementById('resultsSection');
   const cards = document.getElementById('resultCards');
@@ -1236,16 +1425,19 @@ function renderResults(data){
 
   cards.innerHTML = results.map((r,i)=>{
     const conf = (r.confidence*100).toFixed(1);
-    const breed = breedIndex[r.breed_id] || {};
+    const breedId = r.breed_id;
+    const nameZh = r.breed_name_zh||r.name_zh||'';
+    const nameEn = r.breed_name_en||r.name_en||'';
+    const breed = breedIndex[breedId] || {};
     const rank = i===0?'r1':i===1?'r2':'r3';
     const isTop = i===0;
     return `
-    <div class="result-card ${isTop?'top-match':''}" onclick="openBreedDetail('${r.breed_id}','${r.breed_name_zh||r.name_zh||''}')">
+    <div class="result-card ${isTop?'top-match':''}" onclick="openBreedDetail('${breedId}','${nameZh}')">
       <div class="result-card-inner">
         <div class="result-rank ${rank}">${i+1}</div>
         <div class="result-info">
-          <div class="result-name">${r.breed_name_zh||r.name_zh||''}</div>
-          <div class="result-name-en">${r.breed_name_en||r.name_en||''}</div>
+          <div class="result-name">${nameZh}</div>
+          <div class="result-name-en">${nameEn}</div>
           <div class="confidence-bar-wrap">
             <div class="confidence-bar">
               <div class="confidence-fill" style="width:0%" data-width="${conf}%"></div>
@@ -1500,7 +1692,7 @@ async function loadAnalytics(){
   analyticsLoaded = true;
 
   try{
-    const resp = await fetch(`${API_BASE}/api/stats/visualization`);
+    const resp = await fetch('dashboard_data.json');
     const json = await resp.json();
     if(json.code!==0) throw new Error(json.message);
     const d = json.data;
