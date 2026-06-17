@@ -1,0 +1,10 @@
+# Vercel 部署依赖 (轻量级)
+# ML 功能暂禁用，ONNX Runtime 稍后启用
+
+fastapi==0.115.6
+uvicorn[standard]==0.34.1
+pydantic==2.11.3
+numpy>=1.24.0
+Pillow>=10.0.0
+python-multipart==0.0.20
+aiofiles==24.1.0
